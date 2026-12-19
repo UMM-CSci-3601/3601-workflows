@@ -3,6 +3,9 @@ name: Client Lint
 on:
   workflow_call:
 
+permissions:
+  contents: read
+
 jobs:
   ng-lint:
     runs-on: ubuntu-latest

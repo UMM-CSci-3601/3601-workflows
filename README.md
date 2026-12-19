@@ -34,4 +34,14 @@ called job IDs stable so the check names remain predictable.
   workflows to call. `backend-lab` has no client, so it only calls
   `server-build.yml`.
 - The called workflows operate on the caller repository's checkout.
-- CodeQL and Dependabot are managed separately from these CI workflows.
+  They request only `contents: read` permissions, and the server jobs
+  explicitly use Java 25 via `actions/setup-java`.
+- `validate.yml` runs `actionlint` on pull requests and pushes to
+  `main`. The `Protect main` ruleset should require its `validate`
+  check.
+- `CODEOWNERS` assigns the Faculty team as owners for changes here.
+  `Protect main` should require code-owner review.
+- Dependabot checks for updates to GitHub Actions used by the shared
+  workflows.
+- CodeQL and Dependabot in the caller repositories are managed
+  separately from these CI workflows.
