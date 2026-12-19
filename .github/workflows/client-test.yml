@@ -3,6 +3,9 @@ name: Client Test
 on:
   workflow_call:
 
+permissions:
+  contents: read
+
 jobs:
   ng-test:
     runs-on: ubuntu-latest

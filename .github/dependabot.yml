@@ -1,0 +1,13 @@
+version: 2
+updates:
+- package-ecosystem: github-actions
+  directory: "/"
+  schedule:
+    interval: monthly
+    time: "12:00"
+    timezone: America/Chicago
+  open-pull-requests-limit: 20
+  groups:
+    monthly-batch:
+      patterns:
+        - "*"
