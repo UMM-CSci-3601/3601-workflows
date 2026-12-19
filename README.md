@@ -20,6 +20,8 @@ iteration template created for student teams.
 - `client-lint.yml` (`ng-lint`): runs the Angular linter with Node 26.
 - `e2e.yml` (`ng-e2e`): starts the server and runs the Cypress
   end-to-end tests.
+- `codeql.yml` (`analyze`): runs CodeQL security analysis for the
+  languages requested by the caller.
 
 In reusable-workflow runs, GitHub names each check using both the caller
 job ID and the called job ID, producing `gradle-build / gradle-build`,
@@ -36,9 +38,11 @@ called job IDs stable so the check names remain predictable.
 - The called workflows operate on the caller repository's checkout.
   They request only `contents: read` permissions, and the server jobs
   explicitly use Java 25 via `actions/setup-java`.
-- Both workflows that invoke Gradle add Google's Maven Central mirror
-  ahead of the repository's normal Maven Central repository, which
-  remains as a fallback for artifacts the mirror does not yet have.
+- The `prefer-google-maven` composite action installs a Gradle init
+  script used by the workflows that invoke Gradle, adding Google's
+  Maven Central mirror ahead of the repository's normal Maven Central
+  repository, which remains as a fallback for artifacts the mirror does
+  not yet have.
 - `validate.yml` runs `actionlint` on pull requests and pushes to
   `main`. The `Protect main` ruleset should require its `validate`
   check.
@@ -46,5 +50,14 @@ called job IDs stable so the check names remain predictable.
   `Protect main` should require code-owner review.
 - Dependabot checks for updates to GitHub Actions used by the shared
   workflows.
-- CodeQL and Dependabot in the caller repositories are managed
-  separately from these CI workflows.
+- Each top-level repository owns its CodeQL triggers in a separate
+  `.github/workflows/codeql.yml`. Those callers run on pull requests,
+  pushes to `main`, a weekly schedule, and manual dispatch, and request
+  `security-events: write` for the CodeQL job. `fullstack-lab` and the
+  iteration template analyze `java-kotlin` and `javascript-typescript`;
+  `backend-lab` analyzes `java-kotlin`. The shared workflow uses the
+  default security query suite and explicitly sets up Temurin Java 25
+  for the Java build. Maintainability feedback comes from the language
+  linters, not CodeQL.
+- Dependabot in the caller repositories is managed separately from
+  these CI workflows.
