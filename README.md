@@ -36,6 +36,9 @@ called job IDs stable so the check names remain predictable.
 - The called workflows operate on the caller repository's checkout.
   They request only `contents: read` permissions, and the server jobs
   explicitly use Java 25 via `actions/setup-java`.
+- Both workflows that invoke Gradle add Google's Maven Central mirror
+  ahead of the repository's normal Maven Central repository, which
+  remains as a fallback for artifacts the mirror does not yet have.
 - `validate.yml` runs `actionlint` on pull requests and pushes to
   `main`. The `Protect main` ruleset should require its `validate`
   check.
