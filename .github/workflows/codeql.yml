@@ -1,0 +1,60 @@
+name: CodeQL
+
+on:
+  workflow_call:
+    inputs:
+      languages:
+        description: JSON array of CodeQL languages to analyze
+        required: false
+        type: string
+        default: '["java-kotlin", "javascript-typescript"]'
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+
+    strategy:
+      fail-fast: false
+      matrix:
+        language: ${{ fromJSON(inputs.languages) }}
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+
+    # CodeQL resolves java-kotlin, java, and kotlin to the Java extractor.
+    - name: Use Java 25
+      if: contains(fromJSON('["java-kotlin", "java", "kotlin"]'), matrix.language)
+      uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: '25'
+
+    - name: Prefer Google's Maven Central mirror
+      if: contains(fromJSON('["java-kotlin", "java", "kotlin"]'), matrix.language)
+      uses: UMM-CSci-3601/3601-workflows/.github/actions/prefer-google-maven@main
+
+    # Use the default security query suite. Maintainability checks belong in
+    # the language-specific linters so students get focused, actionable feedback.
+    - name: Initialize CodeQL
+      uses: github/codeql-action/init@v4
+      with:
+        languages: ${{ matrix.language }}
+
+    - name: Autobuild
+      if: contains(fromJSON('["java-kotlin", "java", "kotlin"]'), matrix.language)
+      uses: github/codeql-action/autobuild@v4
+
+    - name: Perform CodeQL Analysis
+      uses: github/codeql-action/analyze@v4
+      with:
+        category: "/language:${{ matrix.language }}"
