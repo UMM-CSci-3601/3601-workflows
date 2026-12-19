@@ -53,8 +53,9 @@ called job IDs stable so the check names remain predictable.
 - Each top-level repository owns its CodeQL triggers in a separate
   `.github/workflows/codeql.yml`. Those callers run on pull requests,
   pushes to `main`, a weekly schedule, and manual dispatch, and request
-  `security-events: write` for the CodeQL job. `fullstack-lab` and the
-  iteration template analyze `java-kotlin` and `javascript-typescript`;
+  `actions: read`, `contents: read`, and `security-events: write` for the
+  CodeQL job. `fullstack-lab` and the iteration template analyze
+  `java-kotlin` and `javascript-typescript`;
   `backend-lab` analyzes `java-kotlin`. The shared workflow uses the
   default security query suite and explicitly sets up Temurin Java 25
   for the Java build. Maintainability feedback comes from the language
