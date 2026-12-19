@@ -21,9 +21,12 @@ iteration template created for student teams.
 - `e2e.yml` (`ng-e2e`): starts the server and runs the Cypress
   end-to-end tests.
 
-Keep the caller job IDs matching the required status-check names in
-each repository's `.github/settings.yml`: `gradle-build`, `ng-test`,
-`ng-lint`, and `ng-e2e`.
+In reusable-workflow runs, GitHub names each check using both the caller
+job ID and the called job ID, producing `gradle-build / gradle-build`,
+`ng-test / ng-test`, `ng-lint / ng-lint`, and `ng-e2e / ng-e2e`.
+Required status-check contexts in each repository's ruleset and
+`.github/settings.yml` must use those full names. Keep the caller and
+called job IDs stable so the check names remain predictable.
 
 ## Notes
 
